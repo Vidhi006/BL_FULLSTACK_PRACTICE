@@ -1,89 +1,139 @@
-//Q6
+// Q6
 
-// 1. Union
-// Combines all unique elements from both sets.
+/*
+1. Array Spread (...):
+   const copy = [...original];
 
-function union(setA, setB) {
-  return new Set([...setA, ...setB]);
+2. Object Spread (...):
+   const copy = { ...original };
+
+A shallow copy copies only the first level of properties.
+- Primitive values (number, string, boolean, etc.) are copied by value.
+- Nested objects and arrays are copied by reference.
+
+Therefore, if a nested object is modified through the copy,
+the original object is also affected because both variables
+point to the same nested object in memory.
+*/
+
+// Example with Nested Object
+const original = {
+    name: "Alice",
+    address: {
+        city: "New York",
+        zip: "10001"
+    },
+    hobbies: ["Reading", "Coding"]
+};
+
+// Shallow copy using spread operator
+const copy = { ...original };
+
+// Modify nested object
+copy.address.city = "London";
+
+// Modify nested array
+copy.hobbies.push("Gaming");
+
+console.log("Original:", original);
+console.log("Copy:", copy);
+
+/*
+Output:
+
+Original:
+{
+  name: 'Alice',
+  address: { city: 'London', zip: '10001' },
+  hobbies: [ 'Reading', 'Coding', 'Gaming' ]
 }
 
-// 2. Intersection
-// Returns elements that are present in both sets.
-
-
-function intersection(setA, setB) {
-  const result = new Set();
-
-  setA.forEach(value => {
-    if (setB.has(value)) {
-      result.add(value);
-    }
-  });
-
-  return result;
+Copy:
+{
+  name: 'Alice',
+  address: { city: 'London', zip: '10001' },
+  hobbies: [ 'Reading', 'Coding', 'Gaming' ]
 }
 
-// 3. Difference
-// Returns elements present in setA but not in setB.
+Explanation:
+- Only the top-level object was copied.
+- address and hobbies still reference the same objects.
+- Changing nested data through copy also changes original.
+*/
 
-function difference(setA, setB) {
-  const result = new Set();
-
-  setA.forEach(value => {
-    if (!setB.has(value)) {
-      result.add(value);
-    }
-  });
-
-  return result;
+function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
 }
 
-// 4. Symmetric Difference
-// Returns elements that are in either setA or setB
-// but not in both.
+// Original object
+const person = {
+    name: "John",
+    age: 22,
+    address: {
+        city: "Delhi"
+    },
+    skills: ["JavaScript", "React"]
+};
 
-function symmetricDifference(setA, setB) {
-  const result = new Set();
+// Create deep copy
+const clonedPerson = deepClone(person);
 
-  setA.forEach(value => {
-    if (!setB.has(value)) {
-      result.add(value);
-    }
-  });
+// Modify cloned object
+clonedPerson.address.city = "Mumbai";
+clonedPerson.skills.push("Node.js");
 
-  setB.forEach(value => {
-    if (!setA.has(value)) {
-      result.add(value);
-    }
-  });
+console.log("Original Person:", person);
+console.log("Cloned Person:", clonedPerson);
 
-  return result;
+/*
+Output:
+
+Original Person:
+{
+  name: 'John',
+  age: 22,
+  address: { city: 'Delhi' },
+  skills: [ 'JavaScript', 'React' ]
 }
 
-// Example
+Cloned Person:
+{
+  name: 'John',
+  age: 22,
+  address: { city: 'Mumbai' },
+  skills: [ 'JavaScript', 'React', 'Node.js' ]
+}
 
-const setA = new Set([1, 2, 3, 4]);
-const setB = new Set([3, 4, 5, 6]);
+Explanation:
+- JSON.parse(JSON.stringify(obj))
+  creates completely new nested objects and arrays.
+- The original object remains unchanged.
+*/
 
-console.log("Set A:", setA);
-console.log("Set B:", setB);
 
-console.log("\nUnion:");
-console.log(union(setA, setB));
-// Set {1, 2, 3, 4, 5, 6}
+/*
+Summary
+Spread Operator (...)
+const copy = [...array];
+const copy = { ...object };
+Copies only the first level.
+Nested objects/arrays share the same reference.
+Called a "Shallow Copy".
 
-console.log("\nIntersection:");
-console.log(intersection(setA, setB));
-// Set {3, 4}
+Deep Clone
 
-console.log("\nDifference (A - B):");
-console.log(difference(setA, setB));
-// Set {1, 2}
+function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+}
 
-console.log("\nDifference (B - A):");
-console.log(difference(setB, setA));
-// Set {5, 6}
+Creates completely independent copies.
+Nested objects and arrays are also cloned.
+Changes in the clone do NOT affect the original.
 
-console.log("\nSymmetric Difference:");
-console.log(symmetricDifference(setA, setB));
-// Set {1, 2, 5, 6}
+Limitation of JSON-based Deep Clone:
+- Does NOT clone functions.
+- Does NOT preserve undefined values.
+- Does NOT preserve Date objects (become strings).
+- Does NOT work with Map, Set, RegExp, BigInt, or circular references.
+- Suitable only for JSON-serializable data.
+*/

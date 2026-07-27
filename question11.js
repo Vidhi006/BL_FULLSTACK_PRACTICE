@@ -1,46 +1,56 @@
-//Q11
+// Q11
 
-// Memoization Function
-function memoize(fn) {
-  const cache = new Map();
-  return function (...args) {
-    // Convert arguments into a unique string key
-    const key = JSON.stringify(args);
-    // Return cached result if available
-    if (cache.has(key)) {
-      console.log("Returning from cache...");
-      return cache.get(key);
+const apiResponse = {
+    data: {
+        user_info: {
+            first_name: "John",
+            last_name: "Doe",
+            is_active: true
+        }
+    },
+    meta: {
+        timestamp: "2024-01-01"
     }
-    // Otherwise compute the result
-    console.log("Computing result...");
-    const result = fn(...args);
-    cache.set(key, result);
-
-    return result;
-  };
-}
-
-// Expensive Function
-const slowAdd = (a, b) => {
-  console.log("Performing expensive operation...");
-  return a + b;
 };
 
-// Create Memoized Function
-const fastAdd = memoize(slowAdd);
+// Destructuring
+const {
+    data: {
+        user_info: {
+            first_name: firstName,
+            last_name: lastName,
+            is_active: isActive = false,
+            last_login: lastLogin = "Never"
+        }
+    }
+} = apiResponse;
 
-// Example
-console.log(fastAdd(2, 3));
-// Computes and stores result
+// Output
+console.log("First Name:", firstName); // First Name: John
+console.log("Last Name:", lastName);   // Last Name: Doe 
+console.log("Is Active:", isActive);// Is Active: true
+console.log("Last Login:", lastLogin);// Last Login: Never (default)
 
-console.log(fastAdd(2, 3));
-// Returns cached result
+/*
+Explanation
+1. Renaming Properties
+first_name: firstName
+last_name: lastName
+is_active: isActive
+- The object property is renamed while destructuring.
 
-console.log(fastAdd(5, 10));
-// Computes
+Example:
+first_name -> firstName
+last_name -> lastName
 
-console.log(fastAdd(5, 10));
-// Returns cached result
+2. Default Values
+is_active: isActive = false
+last_login: lastLogin = "Never"
 
-console.log(fastAdd(10, 20));
-// Computes
+- If the property exists, its value is used.
+- If the property is missing or undefined, the default value is assigned.
+
+Here:
+- is_active exists, so isActive = true.
+- last_login does not exist, so lastLogin = "Never".
+*/

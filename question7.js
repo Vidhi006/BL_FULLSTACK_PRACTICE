@@ -1,38 +1,76 @@
-//Q7
-// WeakMap to store private data
-const privateData = new WeakMap();
-class User {
-  constructor(name, password) {
-    // Store private properties in WeakMap
-    privateData.set(this, {
-      name: name,
-      password: password
-    });
-  }
+// Q7
 
-  // Returns the user's name
-  getName() {
-    return privateData.get(this).name;
-  }
+// Original Function
+function sum() {
+    let total = 0;
+    for (let i = 0; i < arguments.length; i++) {
+        total += arguments[i];
+    }
+    return total;
+}
+console.log(sum(10, 20, 30)); // 60
 
-  // Checks whether the password is correct
-  checkPassword(pwd) {
-    return privateData.get(this).password === pwd;
-  }
+// Rest Parameters
+function sum(...numbers) {
+    let total = 0;
+    for (let i = 0; i < numbers.length; i++) {
+        total += numbers[i];
+    }
+    return total;
 }
 
-// Example
-const user = new User("Alice", "secret123");
-console.log(user.getName()); // Alice
-console.log(user.checkPassword("secret123")); // true
-console.log(user.checkPassword("hello123"));  // false
+console.log(sum(10, 20, 30));       // 60
+console.log(sum(5, 15, 25, 35));    // 80
+
+/*
+Advantages of Rest Parameters over arguments
+
+1. Rest parameters are a real array.
+
+- Rest parameters return an actual array.
+- Therefore, array methods like map(), filter(), reduce(),
+  forEach(), etc., can be used directly.
+
+Example:
+
+function demo(...nums) {
+    console.log(Array.isArray(nums)); // true
+}
+arguments is NOT a real array.
+
+2. Rest parameters work with arrow functions.
+Example:
+const add = (...nums) => nums.reduce((a, b) => a + b, 0);
+Arrow functions do not have their own 'arguments' object,
+so rest parameters are the recommended way.
+
+3. Cleaner and easier to read.
+
+Instead of:
+function sum() {
+    console.log(arguments);
+}
+
+We can write:
+function sum(...numbers) {
+    console.log(numbers);
+}
+
+The parameter name clearly indicates that all remaining
+arguments are stored in the 'numbers' array.
 
 
-// Private properties cannot be accessed directly
-console.log(user.name);      // undefined
-console.log(user.password);  // undefined
+Summary
+arguments
+Available in regular functions.
+Array-like object (not a real array).
+Cannot directly use array methods.
+Not available in arrow functions.
 
-
-// The actual data is stored privately in the WeakMap
-console.log(privateData.get(user));
-// { name: 'Alice', password: 'secret123' }
+Rest Parameters (...args)
+ES6 feature.
+Returns a real array.
+ Supports array methods.
+Works in arrow functions.
+More readable and modern syntax.
+*/

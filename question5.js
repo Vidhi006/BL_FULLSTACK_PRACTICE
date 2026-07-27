@@ -1,66 +1,77 @@
-//Q5
+// 
 
-// 1. Using Set
-function uniqueElementsSet(arr) {
-  return [...new Set(arr)];
-}
+const person = { name: "Alice" };
+const numbers = [1, 2, 3];
 
-// 2. Using filter + indexOf
-function uniqueElementsFilter(arr) {
-  return arr.filter((value, index) => {
-    return arr.indexOf(value) === index;
-  });
-}
-
-// Example
-
-const numbers = [1, 2, 3, 2, 4, 5, 1, 6, 3, 7];
-
-console.log("Original Array:");
-console.log(numbers);
-
-console.log("\nUsing Set:");
-console.log(uniqueElementsSet(numbers));
-
-console.log("\nUsing filter + indexOf:");
-console.log(uniqueElementsFilter(numbers));
-
-
-// Comparison
+// 1. Modify an object property
+person.name = "Bob";
+console.log(person);
 
 /*
-1. Using Set
-Advantages:
-- Very short and simple code.
-- Preserves insertion order.
-- Fast for large arrays.
+Valid 
+Output:
+{ name: "Bob" }
 
-Time Complexity:
-- O(n)
-
-Space Complexity:
-- O(n)
-
-
-2. Using filter + indexOf
-Advantages:
-- Does not require Set.
-- Easy to understand.
-
-Disadvantages:
-- indexOf() searches the array every time.
-- Becomes slow for large arrays.
-
-Time Complexity:
-- O(n²)
-
-Space Complexity:
-- O(n)
-
-
-Conclusion
-- For small arrays, both methods work well.
-- For large arrays, using Set is much faster because it runs in O(n) time,
-  whereas filter + indexOf runs in O(n²) time.
-- In modern JavaScript, using Set is the preferred approach for removing duplicates.
+Explanation:
+- 'const' prevents reassignment of the variable.
+- It does NOT make the object immutable.
+- We can modify the properties of the object.
 */
+
+// 2. Reassign the object
+// person = { name: "Charlie" };
+
+/*
+Invalid 
+Output:
+TypeError: Assignment to constant variable.
+Explanation:
+- 'const' variables cannot be reassigned.
+- The reference stored in 'person' cannot point to a new object.
+*/
+
+// 3. Modify an array
+numbers.push(4);
+console.log(numbers);
+
+/*
+Valid 
+Output:
+[1, 2, 3, 4]
+Explanation:
+- Arrays are objects in JavaScript.
+- 'push()' modifies the existing array.
+- The array reference remains the same.
+*/
+
+// 4. Reassign the array
+// numbers = [5, 6, 7];
+/*
+Invalid 
+Output:
+TypeError: Assignment to constant variable.
+Explanation:
+- The array reference cannot be changed.
+- 'const' prevents reassignment.
+*/
+
+// 5. Freeze the object
+Object.freeze(person);
+person.name = "Dave";
+
+console.log(person);
+
+/*
+Output (Non-strict mode):
+{ name: "Bob" }
+
+Explanation:
+- Object.freeze() makes the object immutable.
+- Existing properties cannot be changed.
+- New properties cannot be added.
+- Existing properties cannot be deleted.
+- In non-strict mode, modifying a frozen object fails silently.
+- In strict mode ("use strict"), it throws a TypeError.
+*/
+
+

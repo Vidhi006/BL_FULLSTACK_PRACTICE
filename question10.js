@@ -1,77 +1,101 @@
-//Q10
+// Q10
 
-const myMap = new Map([
-  ["a", 1],
-  ["b", 2],
-  ["c", 3]
-]);
+const myModule = (function () {
+    // Private variable
+    let secret = "This is a private secret";
+    // Private method
+    function privateMethod() {
+        console.log("This is a private method.");
+    }
+    // Return public members
+    return {
+        // Public method
+        publicMethod() {
+            console.log("This is a public method.");
+            privateMethod(); // Public method can access private method
+        },
+        // Public method to access private variable
+        getSecret() {
+            return secret;
+        }
+    };
+})(); // IIFE executes immediately
 
-const mySet = new Set([10, 20, 30]);
-// MAP ITERATION
-console.log("===== MAP ITERATION =====");
-// 1. Using for...of
-console.log("\n1. for...of (Entries)");
-for (const [key, value] of myMap) {
-  console.log(key, value);
+// Using the module
+
+myModule.publicMethod();
+
+console.log(myModule.getSecret());
+
+// Trying to access private members
+console.log(myModule.privateMethod); // undefined
+console.log(myModule.secret);        // undefined
+
+// myModule.privateMethod(); //TypeError: myModule.privateMethod is not a function
+
+
+/*
+Output:
+
+This is a public method.
+This is a private method.
+This is a private secret
+undefined
+undefined
+*/
+
+
+/*
+
+1. IIFE (Immediately Invoked Function Expression)
+
+(function () {
+    // code
+})();
+
+- The function is created and executed immediately.
+- It creates its own private scope.
+
+
+2. Private Variable
+
+let secret = "This is a private secret";
+
+- 'secret' exists only inside the IIFE.
+- It cannot be accessed directly from outside.
+
+
+3. Private Method
+
+function privateMethod() {
+    console.log("This is a private method.");
 }
-// Keys Only
-console.log("\nKeys:");
-for (const key of myMap.keys()) {
-  console.log(key);
-}
-// Values Only
-console.log("\nValues:");
-for (const value of myMap.values()) {
-  console.log(value);
-}
+- It is available only inside the IIFE.
+- Only other functions inside the module can call it.
 
-// Entries
-console.log("\nEntries:");
-for (const entry of myMap.entries()) {
-  console.log(entry);
-}
+4. Public Method
 
-// 2. Using forEach()
-console.log("\n2. forEach()");
+publicMethod()
 
-myMap.forEach((value, key) => {
-  console.log(key, value);
-});
+- Returned from the IIFE.
+- Accessible using:
+myModule.publicMethod();
+- It can also call privateMethod() because both are inside the same closure.
 
-// 3. Using Spread Operator + Array Methods
-console.log("\n3. Spread Operator + Array Methods");
+5. getSecret()
 
-// Entries
-[...myMap].forEach(([key, value]) => {
-  console.log(key, value);
-});
-
-// Keys
-console.log("\nKeys:");
-[...myMap.keys()].map(key => console.log(key));
-
-// Values
-console.log("\nValues:");
-[...myMap.values()].map(value => console.log(value));
-
-
-// SET ITERATION
-console.log("\n===== SET ITERATION =====");
-
-// 1. Using for...of
-console.log("\n1. for...of");
-for (const value of mySet) {
-  console.log(value);
+getSecret() {
+    return secret;
 }
 
-// 2. Using forEach()
-console.log("\n2. forEach()");
-mySet.forEach(value => {
-  console.log(value);
-});
+- Provides controlled access to the private variable.
+- External code cannot modify or directly access 'secret'.
 
-// 3. Using Spread Operator + Array Methods
-console.log("\n3. Spread Operator + Array Methods");
-[...mySet].forEach(value => {
-  console.log(value);
-});
+
+The Module Pattern:
+ Groups related data and methods together.
+ Hides implementation details.
+Exposes only the public API.
+ Achieves data encapsulation using closures.
+
+*/

@@ -1,28 +1,18 @@
-//Q2
-const iterable = new Set([1, 2, 3]);
-const arrayLike = {
-    0: "a",
-    1: "b",
-    2: "c",
-    length: 3
-};
-const arr1 = Array.from(iterable);
-console.log("Iterable to Array:", arr1);
+// Array Destructuring with Skipping & Rest
 
-const arr2 = Array.from(arrayLike);
-console.log("Array-like to Array:", arr2);
+const rgb = [255, 128, 64, 32, 16];
 
-console.log("\nUsing for...of on iterable:");
-for (const value of iterable) {
-    console.log(value);
-}
+// 1. Extract red, skip green, extract blue
+let [red, , blue, ...alphaChannels] = rgb;
 
-console.log("\nUsing for...of on arrayLike:");
+// Output before swapping
+console.log("Red:", red);// Red: 255
+console.log("Blue:", blue);// Blue: 64
+console.log("Alpha Channels:", alphaChannels);// Alpha Channels: [32, 16]
 
-try {
-    for (const value of arrayLike) {
-        console.log(value);
-    }
-} catch (error) {
-    console.log(error.message);
-}
+// 2. Swap red and blue using destructuring (no temp variable)
+[red, blue] = [blue, red];
+
+// Output after swapping
+console.log("Red:", red);// Red: 64
+console.log("Blue:", blue);// Blue: 255

@@ -1,64 +1,100 @@
+// Q3.
 
-//Q3
+function displayUser(
+  { name, address: { city } = {}, role = "user" } = {}
+) {
+  console.log("Name:", name);
+  console.log("City:", city);
+  console.log("Role:", role);
+}
 
-const studentGrades = new Map();
+// 1. No argument is passed
+displayUser();
 
-// 1. Add a grade for a student
-function addGrade(name, score) {
-  if (studentGrades.has(name)) {
-    studentGrades.get(name).push(score);
-  } else {
-    studentGrades.set(name, [score]);
+/*
+Explanation:
+- Since no argument is passed, the parameter default (= {}) is used.
+- name becomes undefined.
+- address becomes {} because of the nested default.
+- city becomes undefined.
+- role gets its default value "user".
+- No error occurs.
+*/
+
+
+// 2. address is missing
+displayUser({
+  name: "John"
+});
+
+/*
+Explanation:
+- name is "John".
+- address does not exist, so the nested default (= {}) is used.
+- city becomes undefined.
+- role is not provided, so it defaults to "user".
+- No error occurs.
+*/
+
+
+// 3. name is missing
+displayUser({
+  address: {
+    city: "New York"
   }
-}
+});
 
-// 2. Get average score of a student
-function getAverage(name) {
-  if (!studentGrades.has(name)) {
-    return "Not found";
-  }
-  const scores = studentGrades.get(name);
-  let sum = 0;
-  scores.forEach(score => {
-    sum += score;
-  });
-  return sum / scores.length;
-}
+/*
+Explanation:
+- name is missing, so its value is undefined.
+- city is extracted from address.
+- role is not provided, so it defaults to "user".
+*/
 
-// 3. Get the student with the highest average
-function getTopper() {
-  let topper = null;
-  let highestAverage = -Infinity;
-  studentGrades.forEach((scores, name) => {
-    let sum = 0;
-    scores.forEach(score => {
-      sum += score;
-    });
-    const average = sum / scores.length;
-    if (average > highestAverage) {
-      highestAverage = average;
-      topper = name;
-    }
-  });
-  return topper;
-}
 
-// Example 
--
-addGrade("Vidhi", 90);
-addGrade("Vidhi", 80);
+// 4. All properties are present
+displayUser({
+  name: "Alice",
+  address: {
+    city: "London"
+  },
+  role: "Admin"
+});
 
-addGrade("Aman", 95);
-addGrade("Aman", 85);
+/*
+Explanation:
+- All values are available.
+- No default values are used.
+*/
 
-addGrade("Riya", 100);
-addGrade("Riya", 98);
 
-console.log(studentGrades);
+/*
+Why is = {} important at both levels?
 
-console.log("Vidhi Average:", getAverage("Vidhi")); // 85
-console.log("Aman Average:", getAverage("Aman"));   // 90
-console.log("Riya Average:", getAverage("Riya"));   // 99
-console.log("Rahul Average:", getAverage("Rahul")); // Not found
+1. Parameter default (= {})
 
-console.log("Topper:", getTopper()); // Riya
+function displayUser({ ... } = {})
+- If the function is called without an argument,
+  JavaScript uses an empty object.
+- This prevents:
+  TypeError: Cannot destructure property 'name' of undefined.
+
+Without it:
+function displayUser({ name }) {}
+displayUser(); 
+
+2. Nested default (address: { city } = {})
+- If address is missing,
+  JavaScript uses an empty object for address.
+- This prevents:
+  TypeError: Cannot destructure property 'city' of undefined.
+
+Without it:
+function displayUser({ address: { city } }) {}
+displayUser({});
+
+So:
+- Parameter = {} protects when no object is passed.
+- Nested = {} protects when the address property is missing.
+- role = "user" provides a default value if role is not present.
+*/

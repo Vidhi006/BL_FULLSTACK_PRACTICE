@@ -1,30 +1,35 @@
-//Q1
-// Function that returns a custom iterable object
-function range(start, end) {
-    return {start,end,
-        // Symbol.iterator returns an iterator object
-        [Symbol.iterator]() {
-            let current = this.start;
-            let last = this.end;
+// Q1
 
-            return {
-                next() {
-                    if (current <= last) {
-                        return {
-                            value: current++,
-                            done: false
-                        };
-                    }
-                    return {
-                        done: true
-                    };
-                }
-            };
-        }
-    };
-}
+const user = {
+  id: 42,
+  name: "John Doe",
+  address: {
+    city: "New York",
+    zip: "10001"
+  },
+  hobbies: ["reading", "coding", "gaming"]
+};
 
-// Using for...of
-for (let num of range(1, 5)) {
-    console.log(num);
-}
+// 1. Extract id and name
+const { id, name } = user;
+
+// 2. Extract city from nested address
+const {
+  address: { city }
+} = user;
+
+// 3. Extract first hobby as firstHobby and the rest as otherHobbies
+const {
+  hobbies: [firstHobby, ...otherHobbies]
+} = user;
+
+// 4. Default value role = "guest" if not present
+const { role = "guest" } = user;
+
+
+console.log("ID:", id); //ID: 42
+console.log("Name:", name); //Name: John Doe
+console.log("City:", city); //City: New York
+console.log("First Hobby:", firstHobby); //First Hobby: reading
+console.log("Other Hobbies:", otherHobbies); //Other Hobbies: ['coding', 'gaming']
+console.log("Role:", role); //Role: guest

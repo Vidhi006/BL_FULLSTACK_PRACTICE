@@ -1,91 +1,90 @@
+// Q4
+console.log(a);
+var a = 10;
+
 /*
-Q4
+Output:
+undefined
+Explanation:
+- Variables declared with 'var' are hoisted to the top of their scope.
+- During the creation phase, 'a' is initialized with 'undefined'.
+- Therefore, console.log(a) prints 'undefined'.
+- After that, a is assigned the value 10.
 
-Part 1: List 5 key differences between Map and Object
-
-1. Key Types
-   - Object: Keys can only be strings or symbols.
-   - Map: Keys can be of any data type (string, number, object, function, etc.).
-
-2. Order of Elements
-   - Object: Property order is not guaranteed in all cases.
-   - Map: Maintains insertion order.
-
-3. Size
-   - Object: No built-in size property. Use Object.keys(obj).length.
-   - Map: Has a built-in size property.
-
-4. Iteration
-   - Object: Not directly iterable. Need Object.keys(), Object.values(), or Object.entries().
-   - Map: Directly iterable using for...of and has built-in methods like forEach().
-
-5. Performance
-   - Object: Better suited for storing structured data.
-   - Map: Optimized for frequent insertion, deletion, and lookup operations.
+JavaScript treats it like:
+var a;
+console.log(a); // undefined
+a = 10;
 */
 
-// Part 2: Word Frequency using Object
-
-function countWordFrequencyObject(text) {
-  const words = text.toLowerCase().split(/\s+/);
-  const frequency = {};
-
-  words.forEach(word => {
-    if (frequency[word]) {
-      frequency[word]++;
-    } else {
-      frequency[word] = 1;
-    }
-  });
-
-  return frequency;
-}
-
-// Part 3: Word Frequency using Map
-function countWordFrequencyMap(text) {
-  const words = text.toLowerCase().split(/\s+/);
-  const frequency = new Map();
-
-  words.forEach(word => {
-    if (frequency.has(word)) {
-      frequency.set(word, frequency.get(word) + 1);
-    } else {
-      frequency.set(word, 1);
-    }
-  });
-
-  return frequency;
-}
-
-// Example
-
-const text = "apple banana apple orange banana apple";
-console.log("Using Object:");
-console.log(countWordFrequencyObject(text));
-console.log("\nUsing Map:");
-console.log(countWordFrequencyMap(text));
+console.log(b);
+let b = 20;
 
 /*
-Using Object
-Advantages:
-- Simple syntax.
-- Good for small datasets.
-- Commonly used for JSON-like data.
+Output:
+ReferenceError: Cannot access 'b' before initialization
+Explanation:
+- 'let' variables are also hoisted.
+- However, they are NOT initialized immediately.
+- They remain in the Temporal Dead Zone (TDZ) from the beginning of the scope
+  until the declaration line is reached.
+- Accessing them inside the TDZ throws a ReferenceError.
 
-Disadvantages:
-- Keys are limited to strings and symbols.
-- No built-in size property.
-- Not directly iterable.
+TDZ = Time between entering the scope and the variable declaration.
+*/
 
-Using Map
-Advantages:
-- Keys can be any data type.
-- Maintains insertion order.
-- Has built-in methods: set(), get(), has(), delete(), clear().
-- Directly iterable.
-- Provides size property.
+for (var i = 0; i < 3; i++) {
+    setTimeout(() => console.log(i), 100);
+}
+/*
+Output:
+3
+3
+3
 
-Disadvantages:
-- Slightly more verbose syntax.
-- Not directly convertible to JSON.
+Explanation:
+- 'var' is function-scoped, not block-scoped.
+- There is only ONE variable 'i' shared by all iterations.
+- setTimeout executes after the loop finishes.
+- By that time, i has become 3.
+- Therefore, every callback prints 3.
+*/
+
+
+for (let j = 0; j < 3; j++) {
+    setTimeout(() => console.log(j), 100);
+}
+
+/*
+Output:
+0
+1
+2
+
+Explanation:
+- 'let' is block-scoped.
+- JavaScript creates a NEW variable 'j' for each loop iteration.
+- Each callback closes over its own copy of j.
+- Therefore, the callbacks print 0, 1, and 2.
+*/
+
+
+/*
+1. Hoisting
+- Hoisting moves declarations to the top of their scope before execution.
+- 'var' is hoisted and initialized with undefined.
+- 'let' and 'const' are hoisted but remain uninitialized until their declaration.
+
+2. Temporal Dead Zone (TDZ)
+- The TDZ is the period between entering a scope and the variable's declaration.
+- Accessing a 'let' or 'const' variable during this period throws a ReferenceError.
+
+3. Block Scoping
+- 'var' is function-scoped, so it ignores block boundaries like loops and if-statements.
+- 'let' and 'const' are block-scoped, meaning they exist only inside the block in which they are declared.
+
+Summary:
+- var → Hoisted + initialized as undefined + function-scoped.
+- let → Hoisted + TDZ + block-scoped.
+- const → Hoisted + TDZ + block-scoped + must be initialized when declared.
 */
