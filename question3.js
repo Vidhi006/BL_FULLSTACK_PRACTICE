@@ -1,113 +1,50 @@
-//Part A
-class Node {
-    constructor(value) {
-        this.value = value;
-        this.next = null;
+//part a
+function subarraySum(nums, k) {
+    const map = new Map();
+    map.set(0, 1);
+    let prefixSum = 0;
+    let count = 0;
+    for (const num of nums) {
+        prefixSum += num;
+        const needed = prefixSum - k;
+        if (map.has(needed)) {
+            count += map.get(needed);
+        }
+        map.set(prefixSum, (map.get(prefixSum) || 0) + 1);
     }
+    return count;
 }
+console.log(subarraySum([1, 1, 1], 2)); 
 
-function mergeKListsBruteForce(lists) {
-    const values = [];
-    for (const head of lists) {
-        let current = head;
-        while (current !== null) {
-            values.push(current.value);
-            current = current.next;
+//part b
+function parseLogs(logs) {
+    const userMap = new Map();
+    for (const line of logs) {
+        const parts = line.split(" ");
+        let user;
+        let action;
+        for (const part of parts) {
+            if (part.startsWith("user=")) {
+                user = part.substring(5);
+            }
+            if (part.startsWith("action=")) {
+                action = part.substring(7);
+            }
         }
+        if (!user || !action) {
+            console.log("Skipping malformed line:", line);
+            continue;
+        }
+        if (!userMap.has(user)) {
+            userMap.set(user, []);
+        }
+        userMap.get(user).push(action);
     }
-    values.sort((a, b) => a - b);
-    const dummy = new Node(0);
-    let current = dummy;
-    for (const value of values) {
-        current.next = new Node(value);
-        current = current.next;
-    }
-    return dummy.next;
+    return userMap;
 }
-
-
-//Part B
-class MinHeap {
-    constructor() {
-        this.heap = [];
-    }
-
-    size() {
-        return this.heap.length;
-    }
-
-    push(node) {
-      this.heap.push(node);
-        let index = this.heap.length - 1;
-        while (index > 0) {
-            const parent = Math.floor((index - 1) / 2);
-            if (this.heap[parent].value <= this.heap[index].value) {
-                break;
-            }
-            [this.heap[parent], this.heap[index]] =
-            [this.heap[index], this.heap[parent]];
-            index = parent;
-        }
-    }
-
-    pop() {
-        if (this.heap.length === 0) {
-            return null;
-        }
-
-        if (this.heap.length === 1) {
-            return this.heap.pop();
-        }
-
-        const min = this.heap[0];
-
-        this.heap[0] = this.heap.pop();
-
-        let index = 0;
-        while (true) {
-            let smallest = index;
-            const left = 2*index+1;
-            const right = 2*index+2;
-          if (
-                left < this.heap.length &&
-                this.heap[left].value < this.heap[smallest].value
-            ) {
-                smallest = left;
-            }
-            if (
-                right < this.heap.length &&
-                this.heap[right].value < this.heap[smallest].value
-            ) {
-                smallest = right;
-            }
-            if (smallest === index) {
-                break;
-            }
-            [this.heap[index], this.heap[smallest]] =
-            [this.heap[smallest], this.heap[index]];
-            index = smallest;
-        }
-        return min;
-    }
-}
-
-
-function mergeKLists(lists) {
-    const minHeap = new MinHeap();
-    for (const head of lists) {
-        if (head !== null) {
-            minHeap.push(head);
-        }
-    }
-    const dummy = new Node(0);
-    let tail = dummy;
-    while (minHeap.size() > 0) {
-        const smallest = minHeap.pop();
-        tail.next = smallest;
-        tail = tail.next;
-        if (smallest.next !== null) {
-            minHeap.push(smallest.next);
-        }
-    }
-    return dummy.next;
-}
+const logs = [
+    "2024-01-01T10:00 user=alice action=login",
+    "2024-01-01T10:05 user=bob action=purchase item=shoes",
+    "wrong log"
+];
+console.log(parseLogs(logs));

@@ -1,36 +1,31 @@
-class Node{
-    constructor(value){
-        this.value = value;
-        this.next = null;
+class LRUCache {
+    constructor(capacity) {
+        this.capacity = capacity;
+        this.cache = new Map();
     }
-}
-function cycle(head){
-    let slow = head;
-    let fast = head;
-    while(fast !=null && fast.next != null){
-        slow = slow.next;
-        fast = fast.next.next;
-        if(slow === fast){
-            break;
+    get(key) {
+        if (!this.cache.has(key)) {
+            return -1;
+        }
+        const value = this.cache.get(key);
+        this.cache.delete(key);
+        this.cache.set(key, value);
+        return value;
+    }
+    put(key, value) {
+        if (this.cache.has(key)) {
+            this.cache.delete(key);
+        }
+        this.cache.set(key, value);
+        if (this.cache.size > this.capacity) {
+            const firstKey = this.cache.keys().next().value;
+            this.cache.delete(firstKey);
         }
     }
-    if(fast == null || fast.next == null){
-        return false;
-    }
-    slow = head;
-    while(slow != fast){
-        slow = slow.next;
-        fast = fast.next;
-    }
-    return slow;
 }
-const node1 = new Node(1);
-const node2 = new Node(2);
-const node3 = new Node(3);
-const node4 = new Node(4);
-node1.next = node2;
-node2.next = node3;
-node3.next = node4;
-node4.next = node2; 
-const cycleStart = cycle(node1);
-console.log(cycleStart.value);
+const cache = new LRUCache(2);
+cache.put(1, 1);
+cache.put(2, 2);
+cache.get(1); 
+cache.put(3, 3); 
+cache.get(2); 

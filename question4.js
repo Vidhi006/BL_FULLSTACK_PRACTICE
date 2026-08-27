@@ -1,101 +1,98 @@
-//Part A
-class RandomNode {
-    constructor(value) {
-        this.value = value;
-        this.next = null;
-        this.random = null;
+//part a
+class SearchIndex {
+    constructor() {
+        this.index = new Map();
+    }
+
+    addDocument(id, text) {
+        const words = text.toLowerCase().split(/\s+/);
+        for (const word of words) {
+            if (!this.index.has(word)) {
+                this.index.set(word, new Set());
+            }
+            this.index.get(word).add(id);
+        }
+    }
+
+    search(query) {
+        const words = query.toLowerCase().split(/\s+/);
+        let result = null;
+        for (const word of words) {
+            const docs = this.index.get(word);
+            if (!docs) {
+                return [];
+            }
+            if (result === null) {
+                result = new Set(docs);
+            } else {
+                result = new Set(
+                    [...result].filter(id => docs.has(id))
+                );
+            }
+        }
+        return [...result];
     }
 }
-function deepCopy(head) {
-    if (head === null) {
-        return null;
-    }
-    const map = new Map();
-    let current = head;
-    while (current !== null) {
-        map.set(current, new RandomNode(current.value));
-        current = current.next;
-    }
-    current = head;
-    while (current !== null) {
-        const copy = map.get(current);
-        copy.next = map.get(current.next) || null;
-        copy.random = map.get(current.random) || null;
-        current = current.next;
-    }
-    return map.get(head);
-}
-const node1 = new RandomNode(1);
-const node2 = new RandomNode(2);
-const node3 = new RandomNode(3);
-node1.next = node2;
-node2.next = node3;
-node1.random = node3;
-node2.random = node1;
-node3.random = node2;
-const copyHead = deepCopy(node1);
-console.log(copyHead);
+const idx = new SearchIndex();
 
-//Part B
+idx.addDocument(1, "the quick brown fox");
+idx.addDocument(2, "the lazy dog sleeps");
+console.log(idx.search("the fox"));
+console.log(idx.search("the dog")); 
+console.log(idx.search("fox dog")); 
 
-const original = {
-    name: "Alice",
-    address: {
-        city: "Delhi"
+
+//part b
+const user = {
+    profile: {
+        address: {
+            city: "Patiala"
+        }
+    },
+
+    getGreeting() {
+        return "hi";
     }
 };
 
-// 1. Reference copy
-const refCopy = original;
-refCopy.name = "Bob";
-console.log(original.name);
-// Output: Bob
+// Optional Chaining
 
-// 2. Shallow copy
-const shallow = { ...original };
-shallow.address.city = "Mumbai";
-console.log(original.address.city);
-// Output: Mumbai
+console.log(user?.profile?.address?.city);
+// Output: Patiala
 
-// 3. Deep copy
-const deep = structuredClone(original);
-deep.address.city = "Chennai";
-console.log(original.address.city);
-// Output: Mumbaai
+console.log(user?.profile?.phone?.number);
+// Output: undefined
 
-// 1. Why does shallow copy affect the original, but deep copy does not?
+console.log(user?.settings?.theme ?? "default");
+// Output: default
 
-// A shallow copy only copies the first level of the object. The nested address object is still shared between original and shallow.
-// A deep copy creates a completely new copy of the nested objects also. Therefore, changing deep.address.city does not affect the original.
+console.log(user.getSubscription?.());
+// Output: undefined
 
-// 2. Two ways to deep clone an object besides structuredClone():
-// const copy = JSON.parse(JSON.stringify(original));
-// Limitation: It does not properly preserve things like undefined, functions, Date, Map, and Set, and it cannot handle circular references.
 
-// Method 2: Lodash cloneDeep()
+// Object-to-Primitive Conversion
 
-// const copy = _.cloneDeep(original);
-//Limitation: It requires the Lodash library and adds an external dependency to the project.
+const money = {
+    amount: 500,
 
-// 3. Garbage Collection
+    [Symbol.toPrimitive](hint) {
+        if (hint === "number") {
+            return this.amount;
+        }
 
-// When we do:
+        if (hint === "string") {
+            return `Rs. ${this.amount}`;
+        }
 
-// original.address = null;
-// and no other variable refers to the old address object, that object becomes unreachable.
+        return `Money(${this.amount})`;
+    }
+};
 
-// The JavaScript engine can then reclaim its memory during a future garbage-collection cycle.
+console.log(+money);
+// Output: 500
 
-// Modern JavaScript engines such as V8 mainly use mark-and-sweep garbage collection.
-// Mark-and-sweep starts from reachable objects (roots) and marks everything that can be reached. Objects that cannot be reached are considered garbage and can be removed.
-// Circular references do not cause a memory leak because the collector checks reachability, not just reference counts.
+console.log(`${money}`);
+// Output: Rs. 500
 
-// For example:
-// const a = {};
-// const b = {};
-
-// a.b = b;
-// b.a = a;
-
-// Even though a and b reference each other, if nothing else can reach them, they are both unreachable and can be garbage-collected.
-//A simple reference-counting system could fail here because both objects still have a reference count greater than zero.
+console.log(money + "");
+// Output: Money(500)
